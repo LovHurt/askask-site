@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>AskAsk</title>
+    <!-- iOS Safari Smart App Banner: "Open" if installed, "View" (App Store) if not. -->
+    <meta name="apple-itunes-app" content="app-id=6761029328" />
+    <meta property="og:title" content="AskAsk" />
+    <meta property="og:description" content="Conversation cards for couples and close friends." />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff7f8;
+        --text: #211719;
+        --muted: #6d5b60;
+        --accent: #d92f62;
+        --panel: #ffffff;
+        --border: #ead7dc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #090b10;
+          --text: #fff6f6;
+          --muted: #cbbbc0;
+          --panel: #14161d;
+          --border: #30242b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+      main {
+        width: min(480px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 32px;
+      }
+      h1 { margin: 0 0 12px; font-size: 34px; }
+      p { color: var(--muted); font-size: 17px; line-height: 1.6; }
+      nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+      a { color: var(--accent); font-weight: 700; text-decoration: none; }
+      a.button {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AskAsk</h1>
+      <p>Conversation cards for couples and close friends.</p>
+      <nav>
+        <a id="open" class="button" href="askask://">Open in AskAsk</a>
+        <a id="store" href="https://apps.apple.com/app/id6761029328">Get it on the App Store</a>
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var APP_STORE = 'https://apps.apple.com/app/id6761029328';
+        // TODO(android): set once AskAsk is on Google Play, e.g.
+        // 'https://play.google.com/store/apps/details?id=com.askask'
+        var PLAY_STORE = '';
+        var ANDROID_PACKAGE = 'com.askask';
+        var HOME = 'https://lovhurt.github.io/askask-site/';
+
+        // Only a pack id travels in the link (?p=ice_breaker); nothing personal.
+        var p = new URLSearchParams(location.search).get('p') || '';
+        if (!/^[a-z0-9][a-z0-9_]*$/.test(p)) p = '';
+        // Mirrors packRoute() in the app (src/navigation/RootNavigator.tsx).
+        var route = !p ? ''
+          : p.indexOf('ranking_') === 0 ? 'ranking/' + p
+          : p.indexOf('how_well') === 0 ? 'howwell/' + p
+          : p.indexOf('gauntlet_') === 0 ? 'gauntlet/' + p
+          : p.indexOf('superlatives') === 0 ? 'superlatives/' + p
+          : p.indexOf('slide_dms') === 0 ? 'dms/' + p
+          : 'deck/' + p;
+        var appUrl = 'askask://' + route;
+        document.getElementById('open').href = appUrl;
+
+        var ua = navigator.userAgent;
+        var isAndroid = /Android/i.test(ua);
+        // iPadOS reports a Mac user agent; touch points tell it apart.
+        var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+        if (isAndroid) {
+          var fallback = PLAY_STORE || HOME;
+          document.getElementById('store').href = fallback;
+          document.getElementById('store').textContent =
+            PLAY_STORE ? 'Get it on Google Play' : 'Coming soon to Android';
+          // Chrome opens the app if installed, otherwise the fallback URL.
+          location.replace('intent://' + route + '#Intent;scheme=askask;package=' +
+            ANDROID_PACKAGE + ';S.browser_fallback_url=' +
+            encodeURIComponent(fallback) + ';end');
+        } else if (isIOS) {
+          // Try the app; if the page is still in front a moment later, it is
+          // not installed, so go to the App Store listing.
+          var timer = setTimeout(function () {
+            if (!document.hidden) location.replace(APP_STORE);
+          }, 1500);
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) clearTimeout(timer);
+          });
+          location.href = appUrl;
+        }
+        // Desktop: stay on this page with the App Store link.
+      })();
+    </script>
+  </body>
+</html>
