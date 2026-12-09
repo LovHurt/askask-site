@@ -8,64 +8,104 @@
     <!-- iOS Safari Smart App Banner: "Open" if installed, "View" (App Store) if not. -->
     <meta name="apple-itunes-app" content="app-id=6761029328" />
     <meta property="og:title" content="AskAsk" />
-    <meta property="og:description" content="Conversation cards for couples and close friends." />
+    <meta property="og:description" content="Question cards for friends, dates, couples and family." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      /* The app's ink-box language: cream ground, 2px ink edge, hard offset shadow. */
       :root {
-        color-scheme: light dark;
-        --bg: #fff7f8;
-        --text: #211719;
-        --muted: #6d5b60;
-        --accent: #d92f62;
-        --panel: #ffffff;
-        --border: #ead7dc;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #090b10;
-          --text: #fff6f6;
-          --muted: #cbbbc0;
-          --panel: #14161d;
-          --border: #30242b;
-        }
+        color-scheme: light;
+        --ink: #0e0a0c;
+        --bg: #fff6e1;
+        --face: #fff8fb;
+        --muted: #5e5358;
+        --pink: #ffd1e3;
+        --lime: #cbff35;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         min-height: 100vh;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
-        color: var(--text);
+        color: var(--ink);
         display: grid;
         place-items: center;
-        padding: 16px;
+        padding: 24px 16px;
       }
       main {
-        width: min(480px, 100%);
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 32px;
+        width: min(440px, 100%);
+        background: var(--face);
+        border: 2px solid var(--ink);
+        border-radius: 16px;
+        box-shadow: 5px 5px 0 var(--ink);
+        padding: 28px 22px 24px;
       }
-      h1 { margin: 0 0 12px; font-size: 34px; }
-      p { color: var(--muted); font-size: 17px; line-height: 1.6; }
-      nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-      a { color: var(--accent); font-weight: 700; text-decoration: none; }
-      a.button {
+      .chip {
         display: inline-block;
-        padding: 12px 18px;
-        border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
+        background: var(--pink);
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-weight: 800;
+        font-size: 14px;
       }
+      h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 800;
+        font-size: 34px;
+        line-height: 1.1;
+        margin: 16px 0 10px;
+      }
+      p { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
+      .code {
+        margin: 20px 0 12px;
+        background: var(--lime);
+        border: 2px solid var(--ink);
+        border-radius: 16px;
+        box-shadow: 3px 3px 0 var(--ink);
+        text-align: center;
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 800;
+        font-size: 48px;
+        letter-spacing: 8px;
+        font-variant-numeric: lining-nums;
+        padding: 12px 0 12px 8px;
+      }
+      nav { display: grid; gap: 12px; margin-top: 24px; }
+      a.button {
+        display: block;
+        min-height: 52px;
+        padding: 14px 18px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        box-shadow: 3px 3px 0 var(--ink);
+        text-align: center;
+        font-weight: 800;
+        font-size: 17px;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--face);
+      }
+      a.button.primary { background: var(--ink); color: var(--face); }
+      a.button:active { transform: translate(3px, 3px); box-shadow: none; }
+      [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <main>
-      <h1>AskAsk</h1>
-      <p>Conversation cards for couples and close friends.</p>
+      <span id="chip" class="chip" hidden>AskAsk</span>
+      <h1 id="title">AskAsk</h1>
+      <p id="tag">Question cards for friends, dates, couples and family.</p>
+      <div id="code" class="code" hidden></div>
+      <p id="hint" hidden></p>
       <nav>
-        <a id="open" class="button" href="askask://">Open in AskAsk</a>
-        <a id="store" href="https://apps.apple.com/app/id6761029328">Get it on the App Store</a>
+        <a id="open" class="button primary" href="askask://">Open in AskAsk</a>
+        <a id="store" class="button" href="https://apps.apple.com/app/id6761029328">Get it on the App Store</a>
       </nav>
     </main>
     <script>
@@ -77,11 +117,38 @@
         var ANDROID_PACKAGE = 'com.askask';
         var HOME = 'https://lovhurt.github.io/askask-site/';
 
-        // Only a pack id travels in the link (?p=ice_breaker); nothing personal.
-        var p = new URLSearchParams(location.search).get('p') || '';
+        // [tag, open, store, play, soon, invite, hint]
+        var T = {
+          en: ['Question cards for friends, dates, couples and family.', 'Open in AskAsk', 'Get it on the App Store', 'Get it on Google Play', 'Coming soon to Android', "You're invited to play", "App didn't open? Open AskAsk, go to Play together → Join and enter this code."],
+          tr: ['Arkadaşlar, flörtler, çiftler ve aile için soru kartları.', "AskAsk'ta aç", "App Store'dan indir", "Google Play'den indir", "Android'e yakında", 'Birlikte oynamaya davetlisin', "Uygulama açılmadı mı? AskAsk'ı aç, Birlikte oyna → Katıl'a gir ve bu kodu yaz."],
+          de: ['Fragekarten für Freunde, Dates, Paare und Familie.', 'In AskAsk öffnen', 'Im App Store laden', 'Bei Google Play laden', 'Bald auch für Android', 'Du bist zum Spielen eingeladen', 'App nicht geöffnet? Öffne AskAsk, geh zu Zusammen spielen → Beitreten und gib diesen Code ein.'],
+          es: ['Cartas de preguntas para amigos, citas, parejas y familia.', 'Abrir en AskAsk', 'Descárgala en el App Store', 'Descárgala en Google Play', 'Pronto en Android', 'Te invitaron a jugar', '¿No se abrió la app? Abre AskAsk, ve a Jugar juntos → Unirse e ingresa este código.'],
+          fr: ['Des cartes questions pour amis, dates, couples et famille.', 'Ouvrir dans AskAsk', "Télécharger sur l'App Store", 'Disponible sur Google Play', 'Bientôt sur Android', 'On t’invite à jouer', "L'app ne s'est pas ouverte ? Ouvre AskAsk, va dans Jouer ensemble → Rejoindre et tape ce code."],
+          it: ['Carte domande per amici, appuntamenti, coppie e famiglia.', 'Apri in AskAsk', "Scarica dall'App Store", 'Disponibile su Google Play', 'Presto su Android', 'Ti hanno invitato a giocare', "L'app non si è aperta? Apri AskAsk, vai su Gioca insieme → Unisciti e inserisci questo codice."],
+          ja: ['友だち、デート、カップル、家族のための質問カード。', 'AskAskで開く', 'App Storeで入手', 'Google Playで入手', 'Android版は近日公開', '一緒に遊ぼうと招待されました', 'アプリが開かない？AskAskを開いて「一緒に遊ぶ」→「参加する」でこのコードを入れてね。'],
+          nl: ['Vragenkaarten voor vrienden, dates, stellen en familie.', 'Open in AskAsk', 'Download in de App Store', 'Ontdek het op Google Play', 'Binnenkort op Android', 'Je bent uitgenodigd om te spelen', 'App niet geopend? Open AskAsk, ga naar Samen spelen → Meedoen en vul deze code in.'],
+          pl: ['Karty z pytaniami dla przyjaciół, randek, par i rodziny.', 'Otwórz w AskAsk', 'Pobierz z App Store', 'Pobierz z Google Play', 'Wkrótce na Androida', 'Zaproszenie do wspólnej gry', 'Aplikacja się nie otworzyła? Otwórz AskAsk, wejdź w Grajcie razem → Dołącz i wpisz ten kod.'],
+          pt: ['Cartas de perguntas para amigos, dates, casais e família.', 'Abrir no AskAsk', 'Baixar na App Store', 'Baixar no Google Play', 'Em breve no Android', 'Você foi convidado para jogar', 'O app não abriu? Abre o AskAsk, vai em Jogar juntos → Entrar e digita este código.']
+        };
+        var lang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en')
+          .slice(0, 2).toLowerCase();
+        var s = T[lang] || T.en;
+        document.documentElement.lang = T[lang] ? lang : 'en';
+        var $ = function (id) { return document.getElementById(id); };
+        $('tag').textContent = s[0];
+        $('open').textContent = s[1];
+        $('store').textContent = s[2];
+
+        // Only a pack id and a room code travel in the link; nothing personal.
+        var q = new URLSearchParams(location.search);
+        var p = q.get('p') || '';
         if (!/^[a-z0-9][a-z0-9_]*$/.test(p)) p = '';
-        // Mirrors packRoute() in the app (src/navigation/RootNavigator.tsx).
-        var route = !p ? ''
+        var join = q.get('join') || '';
+        if (!/^\d{6}$/.test(join)) join = '';
+
+        // Mirrors packRoute() and the join route in the app (src/navigation).
+        var route = join ? 'join?seed=' + join + (p ? '&pack=' + p : '')
+          : !p ? ''
           : p.indexOf('ranking_') === 0 ? 'ranking/' + p
           : p.indexOf('how_well') === 0 ? 'howwell/' + p
           : p.indexOf('gauntlet_') === 0 ? 'gauntlet/' + p
@@ -89,7 +156,17 @@
           : p.indexOf('slide_dms') === 0 ? 'dms/' + p
           : 'deck/' + p;
         var appUrl = 'askask://' + route;
-        document.getElementById('open').href = appUrl;
+        $('open').href = appUrl;
+
+        if (join) {
+          $('title').textContent = s[5];
+          $('chip').hidden = false;
+          $('tag').hidden = true;
+          $('code').textContent = join;
+          $('code').hidden = false;
+          $('hint').textContent = s[6];
+          $('hint').hidden = false;
+        }
 
         var ua = navigator.userAgent;
         var isAndroid = /Android/i.test(ua);
@@ -98,26 +175,25 @@
           (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 
         if (isAndroid) {
-          var fallback = PLAY_STORE || HOME;
-          document.getElementById('store').href = fallback;
-          document.getElementById('store').textContent =
-            PLAY_STORE ? 'Get it on Google Play' : 'Coming soon to Android';
-          // Chrome opens the app if installed, otherwise the fallback URL.
-          location.replace('intent://' + route + '#Intent;scheme=askask;package=' +
-            ANDROID_PACKAGE + ';S.browser_fallback_url=' +
-            encodeURIComponent(fallback) + ';end');
+          $('store').href = PLAY_STORE || HOME;
+          $('store').textContent = PLAY_STORE ? s[3] : s[4];
+          // Chrome opens the app if installed, otherwise comes back here with
+          // t=1 (keeps the room code on screen, and stops a redirect loop).
+          var back = new URL(location.href);
+          back.searchParams.set('t', '1');
+          var fallback = PLAY_STORE && !join ? PLAY_STORE : back.href;
+          if (!q.get('t')) {
+            location.replace('intent://' + route + '#Intent;scheme=askask;package=' +
+              ANDROID_PACKAGE + ';S.browser_fallback_url=' +
+              encodeURIComponent(fallback) + ';end');
+          }
         } else if (isIOS) {
-          // Try the app; if the page is still in front a moment later, it is
-          // not installed, so go to the App Store listing.
-          var timer = setTimeout(function () {
-            if (!document.hidden) location.replace(APP_STORE);
-          }, 1500);
-          document.addEventListener('visibilitychange', function () {
-            if (document.hidden) clearTimeout(timer);
-          });
+          // Try the app once. No timed App Store redirect: while Safari's
+          // "Open in AskAsk?" dialog is up the page still counts as visible,
+          // so a timer would send people who have the app to the store.
           location.href = appUrl;
         }
-        // Desktop: stay on this page with the App Store link.
+        // Desktop: stay on this page with the buttons.
       })();
     </script>
   </body>
