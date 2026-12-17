@@ -66,7 +66,7 @@
   <body>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: December 11, 2026</p>
+      <p class="updated">Last updated: December 17, 2026</p>
 
       <p>
         AskAsk is a conversation card app. This policy explains what information
@@ -98,10 +98,12 @@
 
       <h2>Analytics</h2>
       <p>
-        The app includes optional analytics code, but analytics are only enabled
-        when an analytics key is configured. If analytics are enabled in a future
-        release, events may include app interactions such as pack views, card
-        navigation, paywall views, purchase success or failure, and error events.
+        AskAsk uses PostHog (EU servers) to understand how the app is used.
+        Events include app interactions such as pack views, games started and
+        finished, paywall views, purchase success or failure, and error events,
+        together with a random app-generated identifier and basic device
+        information (app version, operating system, language). Analytics are
+        not linked to your identity and are not used for advertising.
       </p>
 
       <h2>Advertising</h2>
@@ -109,14 +111,32 @@
         AskAsk never shows ads on its own. Free users can choose to watch a
         rewarded video ad, for example to unlock a deck for one night. These ads
         are served by Google AdMob. When an ad is requested, Google may collect
-        your device's advertising identifier (only if you allow tracking in the
-        iOS prompt), your approximate location based on your IP address, ad
+        your device's advertising identifier (on iOS only if you allow
+        tracking; on Android unless you have deleted it in your device
+        settings), your approximate location based on your IP address, ad
         interaction data, and crash and performance data, and may use them to
         show and measure ads. In the European Economic Area, the UK and
         Switzerland you are asked for consent first, and you can change your
         choice at any time under Settings &gt; Ad privacy choices. Learn more in
         <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from apps that use its services</a>.
         Premium users never see ads.
+      </p>
+
+      <h2>Playing Together</h2>
+      <p>
+        In Play2gether, two phones that join the same room move through the
+        cards together. Phones near each other connect directly over Wi-Fi or
+        Bluetooth. Phones that are apart connect through Google Firebase
+        (Realtime Database, EU servers in Belgium) using a random anonymous
+        sign-in, not an account. For each room only the two phones' anonymous
+        identifiers, the number of the current card and a sync counter are
+        stored there, plus each phone's latest pick in the game (for example a This-or-That
+        choice, a How Well answer or a finished Ranking) as a number.
+        In Plan a Date, the room also holds the current step and each phone's
+        vote, which stays sealed until both phones have voted. A phone's
+        identifier and pick are removed when it leaves, and the whole room is
+        deleted when the last phone leaves. The cards themselves never leave
+        your device, and only the two phones in a room can read it.
       </p>
 
       <h2>Sharing</h2>
@@ -135,9 +155,10 @@
       <p>The app may use the following third-party services:</p>
       <ul>
         <li>RevenueCat for in-app purchases and subscription management.</li>
-        <li>Apple App Store for payment processing.</li>
-        <li>PostHog for optional analytics if configured.</li>
+        <li>Apple App Store and Google Play for payment processing.</li>
+        <li>PostHog for anonymous usage analytics.</li>
         <li>Google AdMob for optional rewarded ads.</li>
+        <li>Google Firebase for live sync between two phones in Play2gether.</li>
       </ul>
 
       <h2>Contact</h2>
